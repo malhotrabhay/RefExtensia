@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Extenxia settings</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; margin: 12px 0 4px; font-weight: 600; }
+    input[type=text], input[type=password], input[type=number], select { width: 100%; padding: 6px; }
+    .check { display: flex; gap: 8px; align-items: center; font-weight: normal; }
+    .hint { color: #666; font-size: 12px; }
+    fieldset { margin-top: 20px; }
+    button { padding: 6px 12px; margin-right: 8px; }
+    #status { margin-left: 8px; color: #2a9d5c; }
+    .tradeoffs { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+    .tradeoffs th, .tradeoffs td { border: 1px solid #ddd; padding: 4px 6px; text-align: left; vertical-align: top; }
+    .tradeoffs tbody th { background: #f6f6f6; white-space: nowrap; }
+    .tradeoffs .selected { background: #eaf4ff; font-weight: 600; }
+    .engine-panel { border-left: 3px solid #4a90d9; padding: 4px 0 4px 12px; margin: 12px 0; }
+    .steps { padding-left: 18px; }
+    .steps li { margin: 8px 0; list-style: none; }
+    .error { color: #c0392b; }
+    progress { width: 100%; }
+    code { background: #f2f2f2; padding: 0 3px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Extenxia settings</h1>
+
+  <fieldset>
+    <legend>Model</legend>
+    <label for="provider">Provider</label>
+    <select id="provider">
+      <option value="chrome">Chrome built-in model (on-device)</option>
+      <option value="openai">OpenAI-compatible server (local, OpenAI, Azure AI Foundry)</option>
+      <option value="training">Shared participant API (hosted models)</option>
+    </select>
+    <div id="server">
+      <label for="baseUrl">Server URL</label>
+      <input id="baseUrl" type="text" />
+      <p class="hint">Local servers (localhost, 127.0.0.1) work out of the box, e.g. Ollama or LM Studio. Ollama must allow this extension: set OLLAMA_ORIGINS=chrome-extension://*</p>
+      <p class="hint">Azure AI Foundry / Azure OpenAI: use the endpoint ending in <code>/openai/v1</code>, e.g. <code>https://NAME.openai.azure.com/openai/v1</code> (not the <code>/api/projects/…</code> project endpoint), and your API key.</p>
+      <label for="model">Model name</label>
+      <input id="model" type="text" placeholder="e.g. qwen3:8b, or your Azure deployment name such as gpt-4.1-mini" />
+      <label for="serverCredentialsFile">Load endpoint and key from a file (optional)</label>
+      <input id="serverCredentialsFile" type="file" accept=".json,.txt,application/json,text/plain" />
+    </div>
+    <div id="chromeBuiltIn">
+      <p class="hint">If Chrome needs to download its on-device model, prepare it here first using this button.</p>
+      <button id="prepareChromeModel">Prepare built-in model</button>
+      <span id="chromeModelStatus" role="status"></span>
+    </div>
+    <div id="training" hidden>
+      <label for="trainingModel">Hosted model</label>
+      <select id="trainingModel">
+        <option value="qwen25-7b">Qwen2.5-7B — text</option>
+        <option value="qwen3-4b">Qwen3-4B — text</option>
+        <option value="llama31-8b">Llama-3.1-8B — text</option>
+        <option value="qwen2-vl-7b">Qwen2-VL-7B — text and images</option>
+      </select>
+      <label for="tokenFile">Load token from local file (optional)</label>
+      <input id="tokenFile" type="file" accept=".txt,text/plain" />
+    </div>
+    <div id="credentials">
+      <label id="apiKeyLabel" for="apiKey">API key (optional)</label>
+      <input id="apiKey" type="password" autocomplete="off" />
+    </div>
+    <div id="trainingDisclosure" hidden>
+      <p class="hint">The token is stored in this browser profile's extension storage, not in the extension files. Page text and, when enabled, screenshots are sent to the shared hosted API.</p>
+    </div>
+    <div id="visionSettings">
+      <label class="check"><input id="useScreenshots" type="checkbox" /> Send page screenshots to the model (requires a vision-capable model)</label>
+      <p id="visionHint" class="hint"></p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Behaviour</legend>
+    <label class="check"><input id="confirmConsequential" type="checkbox" /> Ask before consequential actions (buy, delete, send, submit…)</label>
+    <label for="maxSteps">Maximum steps per task</label>
+    <input id="maxSteps" type="number" min="1" max="100" />
+  </fieldset>
+
+  <fieldset>
+    <legend>Avatar</legend>
+    <label for="avatar">Character</label>
+    <select id="avatar">
+      <option value="rikka">Rikka</option>
+      <option value="makima">Makima</option>
+    </select>
+  </fieldset>
+
+  <fieldset>
+    <legend>Voice</legend>
+    <label class="check"><input id="speakReplies" type="checkbox" /> Speak replies aloud</label>
+    <label class="check"><input id="vocalSounds" type="checkbox" /> Vocal sounds (gasp, sigh, laugh, mm…) in spoken replies</label>
+    <label for="voiceEngine">Voice engine</label>
+    <select id="voiceEngine">
+      <option value="system">System voice (built into your OS)</option>
+      <option value="browser">Natural voice in the browser (Kokoro, no install)</option>
+      <option value="helper">Natural voice via native helper app (Kokoro, one-time install)</option>
+      <option value="server">Natural voice from my own server (advanced)</option>
+    </select>
+
+    <table class="tradeoffs" aria-label="Voice engine tradeoffs">
+      <thead>
+        <tr><th></th><th data-engine="system">System</th><th data-engine="browser">In browser</th><th data-engine="helper">Native helper</th><th data-engine="server">Own server</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Setup</th><td data-engine="system">None</td><td data-engine="browser">One click</td><td data-engine="helper">Run an installer once, then one click</td><td data-engine="server">Install and run it yourself</td></tr>
+        <tr><th>Download</th><td data-engine="system">None</td><td data-engine="browser">~95 MB, stored in the browser</td><td data-engine="helper">~150 MB models + ~200 MB Python runtime</td><td data-engine="server">Up to you</td></tr>
+        <tr><th>Voice quality</th><td data-engine="system">Robotic to good, depends on the OS</td><td data-engine="browser">Natural (8-bit model)</td><td data-engine="helper">Natural (8-bit model)</td><td data-engine="server">Natural</td></tr>
+        <tr><th>Speed</th><td data-engine="system">Instant</td><td data-engine="browser">Slowest: ~1–3 s before speaking; single-threaded, browser CPU</td><td data-engine="helper">Fast: native multi-core CPU</td><td data-engine="server">Depends on the machine</td></tr>
+        <tr><th>Memory while speaking</th><td data-engine="system">Negligible</td><td data-engine="browser">~300 MB in the browser, freed after 10 idle min</td><td data-engine="helper">~300 MB in a separate process, exits after 30 idle min</td><td data-engine="server">On the server</td></tr>
+        <tr><th>Privacy</th><td data-engine="system">On device (some OS voices may use the cloud)</td><td data-engine="browser">On device</td><td data-engine="helper">On device</td><td data-engine="server">Text goes to that server</td></tr>
+        <tr><th>Permissions</th><td data-engine="system">None</td><td data-engine="browser">Access to huggingface.co, only for the download</td><td data-engine="helper">"Communicate with native apps"</td><td data-engine="server">None for localhost</td></tr>
+        <tr><th>Platforms</th><td data-engine="system">All</td><td data-engine="browser">All desktop Chrome, incl. ChromeOS</td><td data-engine="helper">Windows, macOS, Linux</td><td data-engine="server">All</td></tr>
+      </tbody>
+    </table>
+
+    <div id="voice-browser" class="engine-panel">
+      <p class="hint">Runs Kokoro-82M inside Extenxia with ONNX Runtime Web. Weights are downloaded from Hugging Face once and kept in this browser profile.</p>
+      <button id="browserDownload">Download voice model (~95 MB)</button>
+      <button id="browserRemove">Remove</button>
+      <progress id="browserProgress" max="1" hidden></progress>
+      <p id="browserStatus" class="hint" role="status"></p>
+    </div>
+
+    <div id="voice-helper" class="engine-panel">
+      <p class="hint">A small helper program runs Kokoro natively for faster speech. Chrome cannot install programs, so you run the installer once; after that Extenxia downloads the model, starts the helper when it needs to speak, and the helper exits on its own when idle.</p>
+      <ol class="steps">
+        <li><button id="helperAllow">1. Allow native helper</button> <span id="helperAllowStatus" class="hint"></span></li>
+        <li>
+          <button id="helperInstaller">2. Download installer</button>
+          <p id="helperInstallHint" class="hint"></p>
+        </li>
+        <li>
+          <button id="helperCheck">3. Check helper</button>
+          <button id="helperDownload">Download voice model (~142 MB)</button>
+          <button id="helperStart">Start</button>
+          <button id="helperStop">Stop</button>
+          <button id="helperRemove">Remove model</button>
+        </li>
+      </ol>
+      <progress id="helperProgress" max="1" hidden></progress>
+      <p id="helperStatus" class="hint" role="status"></p>
+    </div>
+
+    <div id="voice-server" class="engine-panel">
+      <label for="ttsUrl">Server URL</label>
+      <input id="ttsUrl" type="text" placeholder="http://127.0.0.1:8000 (novel-demo server with Kokoro)" />
+      <p class="hint">Any server with the novel-demo <code>POST /api/tts</code> endpoint. Start the novel demo with <code>uvicorn backend.main:app --port 8000</code>.</p>
+    </div>
+
+    <div id="voiceOptions">
+      <label for="ttsVoice">Voice</label>
+      <select id="ttsVoice">
+        <option value="af_nicole">Nicole – soft, intimate</option>
+        <option value="af_heart">Heart – warm</option>
+        <option value="af_bella">Bella – smooth</option>
+        <option value="af_sky">Sky – light</option>
+        <option value="af_sarah">Sarah – bright</option>
+      </select>
+      <label for="ttsSpeed">Speaking speed (0.5–1.5, lower is slower and softer)</label>
+      <input id="ttsSpeed" type="number" min="0.5" max="1.5" step="0.01" />
+    </div>
+    <p class="hint">If a natural voice is unavailable, Extenxia uses the system voice instead. Remember to click Save after changing the engine.</p>
+    <label for="language">Speech language</label>
+    <input id="language" type="text" />
+  </fieldset>
+
+  <fieldset>
+    <legend>Site access</legend>
+    <p class="hint">By default Extenxia only works on the tab you open it from. Grant access to all sites so it can work across tabs. Browser pages (chrome://…) are never accessible. Local files and Incognito need separate toggles on the extension's details page.</p>
+    <button id="allSites"></button><span id="access"></span>
+  </fieldset>
+
+  <p><button id="save">Save</button><span id="status"></span></p>
+  <script type="module" src="index.js"></script>
+</body>
+</html>

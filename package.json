@@ -1,0 +1,14 @@
+{
+  "type": "module",
+  "scripts": {
+    "test": "node --test extension/test/extension.test.mjs",
+    "build:voice": "node scripts/build-voice.mjs"
+  },
+  "dependencies": {
+    "@heyputer/puter.js": "^2.6.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "kokoro-js": "^1.2.1"
+  }
+}

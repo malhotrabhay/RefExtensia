@@ -1,0 +1,14 @@
+{
+  "name": "Rikka",
+  "width": 304,
+  "height": 900,
+  "sprites": [
+    "neutral",
+    "blink",
+    "talk",
+    "happy",
+    "sad",
+    "angry",
+    "surprised"
+  ]
+}

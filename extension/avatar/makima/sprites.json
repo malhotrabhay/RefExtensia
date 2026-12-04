@@ -1,0 +1,50 @@
+{
+  "name": "Makima",
+  "width": 212,
+  "height": 900,
+  "sprites": [
+    "neutral",
+    "blink",
+    "talk",
+    "happy",
+    "sad",
+    "angry",
+    "surprised"
+  ],
+  "poses": {
+    "idle1": {
+      "width": 270,
+      "height": 900,
+      "sprites": [
+        "neutral",
+        "blink",
+        "talk"
+      ]
+    },
+    "idle2": {
+      "width": 203,
+      "height": 900,
+      "sprites": [
+        "neutral",
+        "blink",
+        "talk"
+      ]
+    },
+    "acting": {
+      "width": 389,
+      "height": 900,
+      "sprites": [
+        "neutral",
+        "blink",
+        "talk"
+      ]
+    },
+    "looking": {
+      "width": 301,
+      "height": 900,
+      "sprites": [
+        "neutral"
+      ]
+    }
+  }
+}

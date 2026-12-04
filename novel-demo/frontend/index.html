@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11101a">
+    <title>Yume — Local Visual Novel</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar">
+        <a class="wordmark" href="/" aria-label="Yume home"><span class="mark">✦</span> YUME</a>
+        <span class="offline"><i></i> LOCAL STORY</span>
+      </header>
+
+      <section id="setup" class="setup-view">
+        <div class="intro">
+          <p class="eyebrow">YOUR STORY, YOUR WORLD</p>
+          <h1>A little more<br><em>like a dream.</em></h1>
+          <p class="intro-copy">Bring a character to life. Test local CPU models one feature at a time, or start with the lightweight defaults.</p>
+          <div class="steps"><span>01 <b>PORTRAIT</b></span><span>02 <b>PERSONA</b></span><span>03 <b>PLAY</b></span></div>
+        </div>
+        <form id="setup-form" class="setup-card">
+          <div class="card-heading"><span class="step-number">01 — 02</span><h2>Meet your character</h2><p>Choose a portrait and tell us who they are.</p></div>
+          <label class="upload-zone" for="portrait">
+            <input id="portrait" name="portrait" type="file" accept="image/png,image/jpeg,image/webp" required>
+            <img id="preview" alt="" hidden>
+            <span id="upload-prompt"><span class="upload-icon">↑</span><b>Drop a portrait here</b><small>or browse files · PNG, JPG, WEBP · max 5 MB</small></span>
+          </label>
+          <div class="field-row">
+            <label>CHARACTER NAME<input name="name" maxlength="40" value="Mika" required></label>
+            <label>PERSONALITY<input name="personality" maxlength="500" value="Warm, curious, and a little playful."></label>
+          </div>
+          <label class="scenario-field">SCENARIO<input name="scenario" maxlength="500" value="We have just met in a quiet bookshop."></label>
+          <div class="feature-options" aria-label="Optional model features">
+            <label class="feature-toggle"><input id="remove-background" name="remove_background" type="checkbox" disabled><span>Remove background <small id="background-status">Checking model…</small></span></label>
+            <label class="feature-toggle"><input id="warp-expressions" name="warp_expressions" type="checkbox" disabled><span>Warp expressions <small id="warp-status">Checking model…</small></span></label>
+          </div>
+          <button class="primary-button" type="submit"><span>Begin your story</span><span>↗</span></button>
+          <p id="setup-error" class="error" role="alert"></p>
+          <p class="privacy-note">Your portrait stays on this device.</p>
+        </form>
+      </section>
+
+      <section id="game" class="game-view" hidden>
+        <div class="scene">
+          <div class="scene-glow"></div><div class="scene-grain"></div>
+          <div class="scene-heading"><span>CHAPTER 01</span><span id="scene-title">A QUIET BEGINNING</span></div>
+          <div id="character" class="character">
+            <img id="sprite" alt="Character portrait">
+            <span id="vfx" class="vfx" aria-hidden="true"></span>
+          </div>
+          <div class="scene-caption"><span class="caption-line"></span><span id="character-name">MIKA</span><span class="caption-line"></span></div>
+        </div>
+        <section class="dialogue-panel">
+          <div class="dialogue-top"><span class="dialogue-mark">✦</span><span>YOUR STORY</span><button id="restart" class="text-button" type="button">NEW CHARACTER ↗</button></div>
+          <div id="dialogue" class="dialogue" aria-live="polite">
+            <p class="empty-dialogue">A new chapter begins when you say hello.</p>
+          </div>
+          <form id="chat-form" class="chat-form">
+            <input id="message" maxlength="1000" autocomplete="off" placeholder="What would you like to say?" required>
+            <button id="speak-toggle" class="voice-button" type="button" aria-label="Toggle voice" title="Toggle voice">♫</button>
+            <button class="send-button" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <p class="stage-note">A quiet little story, running right here.</p>
+        </section>
+      </section>
+      <footer><span>YUME <span class="footer-dot">·</span> A LOCAL VISUAL NOVEL</span><span>MADE FOR SLOWER MOMENTS</span></footer>
+    </main>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

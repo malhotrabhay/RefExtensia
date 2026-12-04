@@ -1,0 +1,66 @@
+{
+  "voices": {
+    "sophia": {
+      "laugh": [
+        "laugh-1.wav",
+        "laugh-2.wav"
+      ],
+      "sigh": [
+        "sigh-1.wav"
+      ],
+      "gasp": [
+        "gasp-1.wav",
+        "gasp-2.wav"
+      ],
+      "cough": [
+        "cough-1.wav",
+        "cough-2.wav"
+      ],
+      "yawn": [
+        "yawn-1.wav",
+        "yawn-2.wav"
+      ],
+      "inhale": [
+        "inhale-1.wav",
+        "inhale-2.wav"
+      ],
+      "exhale": [
+        "exhale-1.wav",
+        "exhale-2.wav"
+      ],
+      "clear_throat": [
+        "clear_throat-1.wav",
+        "clear_throat-2.wav"
+      ],
+      "mm": [
+        "mm-1.wav",
+        "mm-2.wav",
+        "mm-3.wav"
+      ],
+      "hmm": [
+        "hmm-1.wav",
+        "hmm-2.wav",
+        "hmm-3.wav"
+      ],
+      "mmm": [
+        "mmm-1.wav",
+        "mmm-2.wav",
+        "mmm-3.wav"
+      ]
+    }
+  },
+  "source": "Inflect Mini v3 (Apache-2.0), rendered by scripts/generate_vocal_sounds.py",
+  "tags": [
+    "clear_throat",
+    "cough",
+    "exhale",
+    "gasp",
+    "hmm",
+    "inhale",
+    "laugh",
+    "mm",
+    "mmm",
+    "sigh",
+    "yawn"
+  ]
+}

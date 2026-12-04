@@ -1,0 +1,141 @@
+Skill Tags ( Select all that apply ) *
+GenAI/LLMs
+Agentic AI
+Prompt Engineering
+Data Engineering
+MLOPs
+Cloud
+Security
+5.
+Proposed Use Case / Problem Statement (150–200 words)
+What is the problem you are trying to solve using GenAI?
+Who faces this problem today?
+Why existing solutions are insufficient?
+*
+Desktop and laptop users spend 61% of their working time inside web browsers, yet web navigation
+remains manual, fragmented, and click-heavy. Finding buried documents, transferring information
+across different web tabs, and completing multi-step online tasks require repetitive effort. Extenxia
+solves this by introducing an autonomous, voice-and-text browser assistant that understands live
+web pages via DOM and accessibility trees, executes cross-tab workflows, and interacts naturally
+through expressive speech and an animated visual avatar.
+Who faces this problem today?
+Everyday computer users—including working professionals, researchers, students, and online
+shoppers—face this friction daily. Anyone who regularly switches between multiple web
+applications, digs through nested websites for information, or browses complex catalogs loses
+valuable time to repetitive clicking and context switching.
+Why existing solutions are insufficient?
+Current browser chatbots and automation tools are rigid, text-only, and disconnected from live user
+interaction. Standard AI assistants cannot directly navigate the active screen, while traditional
+automation scripts break when website layouts change and cannot handle mid-task human
+interruption. Extenxia bridges this gap using local, low-latency AI (WebNN, OpenVINO, and
+quantized 8B models) with real-time expressive voice and visual feedback, allowing users to
+interrupt, redirect, and collaborate with the agent naturally.
+6.
+Business Case Validation (This checks technical feasibility, KPIs, SLAs )
+Key KPIs your GenAI solution will improve (Examples: accuracy, TAT reduction, cost/TCO reduction,
+throughput, productivity) *
+7.
+Extenxia is technically feasible by leveraging hardware-accelerated edge-AI runtimes—specifically
+OpenVINO and WebNN—alongside standardized browser automation. Running a quantized 8B
+LLM, Speech-to-Text, and expressive Text-to-Speech locally through OpenVINO and WebNN
+maximizes on-device CPU, GPU, and NPU efficiency, eliminating cloud latency while keeping
+sensitive browsing data private. Integrating Playwright MCP with accessibility tree parsing ensures
+resilient web navigation that adapts to UI changes, while looping pre-rendered Stable Diffusion idle
+animations minimizes compute overhead by generating new frames only during active
+conversation. From a business standpoint, Extenxia delivers measurable improvements across core
+KPIs and SLAs. It reduces Turnaround Time (TAT) by 50%–70% on repetitive multi-tab tasks and
+deep website searches, directly boosting productivity across the 61% of work time spent in
+browsers. Offloading inference to OpenVINO and WebNN lowers Total Cost of Ownership (TCO) by
+roughly 80% compared to cloud-based APIs, enabling scalable adoption without recurring token
+fees. Furthermore, strict performance SLAs ensure sub-500ms voice interruption latency for natural
+real-time control, over 90% task completion accuracy through semantic DOM parsing, and under 15
+seconds to configure cross-tab workflows using natural language, significantly increasing daily user
+throughput.
+Business Domain *
+BFSI
+Retail
+Healthcare
+Manufaturing
+Multi-Domain
+8.
+9.
+10.
+Track Selection (Choose one) *
+Customer Experience (chatbots, agents, personalization)
+Operations (document processing, automation, forecasting)
+Risk & Compliance (PII redaction, KYC, anomaly detection)
+Sustainability / Cost (infra efficiency, FinOps, greener AI)
+Any model that you plan to use from Hugging Face (Example: Qwen 3‑Max, Qwen 3‑Omni, Llama,
+Mistral — up to 8B parameters) *
+Chatterbox-Multilingual, Qwen 3-Omni, Whisper Large-v3 Turbo, SDXL 1.0 Base
+Accuracy measurement criteria *
+11.
+- End-to-End Task Success Rate (> 90%): Measures the percentage of multi-step commands—such
+as locating buried documents or filtering products—completed accurately without manual human
+intervention.
+- DOM & Element Grounding Precision (> 95%): Evaluates how accurately the Playwright MCP and
+accessibility tree parser identify and click the correct web elements, even when website layouts
+dynamically change.
+- Speech-to-Text Transcription Accuracy (< 5% Word Error Rate): Ensures the local STT engine
+accurately captures user voice commands, product names, and sudden mid-task interruptions.
+- Context & Interruption Retention (> 92%): Tracks whether the quantized 8B LLM correctly pauses
+active navigation upon user interruption, answers follow-up queries accurately, and resumes or
+pivots workflows without losing task state.
+- Cross-Tab Workflow Fidelity (> 95%): Verifies that natural language workflows trigger reliably
+across multiple open tabs and transfer exact information without data hallucination.
+- Multimodal Sync & Latency (< 500 ms): Confirms that Chatterbox TTS emotional speech and
+Stable Diffusion avatar expressions align seamlessly with conversational intent without audio-visual
+lag.
+Business SLAs for this GenAI use case
+Provide values for:
+Required model throughput (tokens/sec)
+Expected concurrent users
+Input/output token size
+TTFT (Time to First Token) — min/max
+*
+12.
+Extenxia's SLAs are optimized for real-time edge responsiveness with zero cloud bottlenecks:
+- Required Model Throughput: 35 – 60 tokens/sec on quantized Qwen 3-Omni, ensuring rapid
+Playwright MCP tool-call generation for DOM navigation while streaming text fast enough for
+natural, real-time emotional speech via Chatterbox-Multilingual-hi.
+- Expected Concurrent Users: 1 active user per local browser instance (edge-isolated), scaling
+seamlessly to 10,000+ concurrent enterprise users without server contention since all inference
+executes on each client’s local CPU, GPU, or NPU.
+- Input / Output Token Size: 1,500 – 4,000 input tokens per turn (system instructions, user voice/text
+query, chat history, and pruned accessibility tree snapshots) and 50 – 250 output tokens per turn
+(concise spoken replies and structured browser action commands).
+- TTFT (Time to First Token): Min: 150 ms | Max: 450 ms. Combined with Whisper Large-v3 Turbo’s
+sub-200ms transcription and pre-rendered SDXL 1.0 Base idle avatar loops, this guarantees natural
+human like (Real-time, voice-driven, Proactive, hands-free, interactive and instant mid-task voice
+interruption) conversation.
+Model Type Planned *
+LLM
+RAG
+Vision
+Speech (Text-to-Speech / Speech-to-Text)
+Multimodal
+13.
+14.
+15.
+16.
+Dataset Type
+*
+Public
+Synthetic
+Internal non‑PII
+Team Name *
+Intellotron
+
+Architecture Overview - High‑Level Architecture Description (5–6 lines).
+Describe data flow, model interaction, and output.
+*
+Extenxia operates as an edge-native browser extension accelerated by OpenVINO and WebNN,
+capturing user voice/text commands via Whisper Large-v3 Turbo alongside real-time browser state
+(accessibility trees and screenshots) extracted through Playwright MCP. This multimodal context
+feeds into a quantized Qwen 3-Omni reasoning engine, which orchestrates multi-step web
+navigation, manages cross-tab workflows, and handles instant mid-task voice interruptions.
+Simultaneously, an avatar orchestration layer continuously plays pre-cached SDXL 1.0 Base micro-
+expression idle loops, dynamically interrupting them with newly generated expressive frames only
+when active dialogue occurs. Finally, Qwen 3-Omni outputs structured DOM action commands to
+manipulate the live browser tab while streaming conversational text to Chatterbox-Multilingual to
+deliver low-latency, emotionally expressive speech.
