@@ -81,6 +81,18 @@ export async function chromeBuiltIn({ system, prompt, schema, signal, onProgress
 }
 
 const openAiQuirks = new Map();
+// The service worker restarts often; remember what each model rejected so it is not rediscovered with failed calls.
+const quirkStore = () => globalThis.chrome?.storage?.local;
+async function loadQuirks(key) {
+  const saved = (await quirkStore()?.get('openAiQuirks').catch(() => null))?.openAiQuirks ?? {};
+  return saved[key] ?? {};
+}
+async function saveQuirks(key, quirks) {
+  const store = quirkStore();
+  if (!store) return;
+  const saved = (await store.get('openAiQuirks').catch(() => null))?.openAiQuirks ?? {};
+  await store.set({ openAiQuirks: { ...saved, [key]: quirks } }).catch(() => {});
+}
 
 async function openAiCompatible({ system, prompt, signal, image }, s, onDebug) {
   const base = s.baseUrl.replace(/\/+$/, '');
@@ -90,7 +102,8 @@ async function openAiCompatible({ system, prompt, signal, image }, s, onDebug) {
   // Newer Azure models (e.g. reasoning models) reject max_tokens and a custom temperature; older ones
   // (gpt-4.1-mini) require them. Start with the classic parameters and adapt to what the server reports.
   const quirkKey = `${base}|${s.model}`;
-  const quirks = openAiQuirks.get(quirkKey) ?? {};
+  const quirks = openAiQuirks.get(quirkKey) ?? (await loadQuirks(quirkKey));
+  openAiQuirks.set(quirkKey, quirks);
   const send = () => debugFetch(`${base}/chat/completions`, {
     method: 'POST',
     signal,
@@ -127,6 +140,7 @@ async function openAiCompatible({ system, prompt, signal, image }, s, onDebug) {
     else break;
     Object.assign(quirks, next);
     openAiQuirks.set(quirkKey, quirks);
+    saveQuirks(quirkKey, quirks);
     res = await send();
   }
   if (!res.ok) {
