@@ -485,8 +485,9 @@
 
     // Keeps scrolling on its own so browsing does not consume one model step per screen.
     // Ends at the bottom, on stop_scroll, or when the user scrolls/clicks/types themselves.
-    auto_scroll({ speed = 'slow' }) {
+    auto_scroll({ speed = 'slow', direction = 'down' }) {
       stopAutoScroll();
+      const sign = direction === 'up' ? -1 : 1;
       const pxPerSec = speed === 'fast' ? 400 : speed === 'medium' ? 220 : 110;
       let last = performance.now();
       const sc = scroller();
@@ -496,15 +497,20 @@
       events.forEach((e) => addEventListener(e, stopOnUser, { capture: true, passive: true }));
       const tick = (now) => {
         const max = maxOf(sc);
-        pos += ((now - last) / 1000) * pxPerSec;
+        pos = Math.max(0, pos + sign * ((now - last) / 1000) * pxPerSec);
         last = now;
         scrollToPos(sc, pos);
-        if (pos >= max) return stopAutoScroll();
+        if (sign > 0 ? pos >= max : pos <= 0) return stopAutoScroll();
         autoScroll.raf = requestAnimationFrame(tick);
       };
       autoScroll.cleanup = () => events.forEach((e) => removeEventListener(e, stopOnUser, { capture: true }));
       autoScroll.raf = requestAnimationFrame(tick);
-      return { ok: true, message: 'Scrolling slowly. It continues until the page bottom or until the user interrupts.' };
+      return {
+        ok: true,
+        message: sign < 0
+          ? 'Scrolling up slowly. It continues until the page top or until the user interrupts.'
+          : 'Scrolling slowly. It continues until the page bottom or until the user interrupts.',
+      };
     },
 
     stop_scroll() {

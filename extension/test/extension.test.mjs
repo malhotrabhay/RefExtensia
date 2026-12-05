@@ -157,6 +157,16 @@ test('stop ends the run but keeps conversation context', async () => {
   assert.equal(h.agent.history[0].content, 'long task');
 });
 
+test('auto_scroll accepts direction up and passes it to the page', async () => {
+  const h = harness([
+    JSON.stringify({ action: { type: 'auto_scroll', direction: 'up', speed: 'slow' } }),
+    JSON.stringify({ action: { type: 'done', summary: 'Scrolling up.' } }),
+  ]);
+  await h.agent.submit('scroll up the page');
+  assert.deepEqual(h.acted[0], { type: 'auto_scroll', direction: 'up', speed: 'slow' });
+  h.agent.stop();
+});
+
 test('auto_scroll is a valid action and a new user message stops page scrolling', async () => {
   const h = harness([
     JSON.stringify({ action: { type: 'auto_scroll', speed: 'slow' } }),

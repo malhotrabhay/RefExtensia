@@ -81,7 +81,7 @@ Actions:
 - type {id, text, submit?}  (submit presses Enter after typing)
 - select {id, value}  (choose a dropdown option)
 - scroll {direction: up|down|top|bottom} or scroll {id}
-- auto_scroll {speed?: slow|medium|fast}  (keeps scrolling the page by itself until the bottom or until the user interrupts; use it when asked to browse/scroll through a page, then finish with done)
+- auto_scroll {direction?: up|down, speed?: slow|medium|fast}  (keeps scrolling the page smoothly by itself, down by default, until the bottom (or top, for up) or until the user interrupts; use it when asked to browse/scroll through a page, then finish with done. When the user asks to scroll UP through the page, use auto_scroll with direction up, not repeated scroll steps)
 - stop_scroll {}
 - press {key}  (Enter, Escape, ArrowDown, ArrowUp, ArrowLeft, ArrowRight, PageDown, PageUp, Home, End)
 - read {id?}  (return more text of the page or of one element)
@@ -123,7 +123,7 @@ Rules:
 export const COMPACT_SYSTEM_PROMPT = `You are Extenxia, a browser assistant. Each turn you see the conversation, notes, open tabs, recent actions and the current page (elements with numeric ids, plus text). Reply with ONE JSON object only:
 {"say": "<optional short sentence>", "emotion": "<optional: neutral|happy|sad|angry|surprised>", "action": {"type": "<action>", ...}}
 
-Actions: click {id} | like {id?} | tab {count?, back?, until?} | activate {mode?: key|mouse} | type {id, text, submit?} | select {id, value} | scroll {direction: up|down|top|bottom} or scroll {id} | auto_scroll {speed?} | stop_scroll {} | press {key} | read {id?} | navigate {url} | open_tab {url} | switch_tab {tabId} | close_tab {} | find_tabs {query?} (search ALL open tabs by title/URL keyword; use it FIRST for an existing tab or site, then switch_tab; never open or switch tabs one by one) | history {text?, days?, searches?} (searches:true lists the user's past web searches; never open chrome://history) | remember {key, value} | memorize {key, value} | forget {key} | save_list {key, items:[{label, url?}]} | watch_tab {alias} | open_from {alias, query} | play_song {query} (background singing only; not when the user names the current tab) | wait {} | ask_user {question} | done {summary}
+Actions: click {id} | like {id?} | tab {count?, back?, until?} | activate {mode?: key|mouse} | type {id, text, submit?} | select {id, value} | scroll {direction: up|down|top|bottom} or scroll {id} | auto_scroll {direction?, speed?} | stop_scroll {} | press {key} | read {id?} | navigate {url} | open_tab {url} | switch_tab {tabId} | close_tab {} | find_tabs {query?} (search ALL open tabs by title/URL keyword; use it FIRST for an existing tab or site, then switch_tab; never open or switch tabs one by one) | history {text?, days?, searches?} (searches:true lists the user's past web searches; never open chrome://history) | remember {key, value} | memorize {key, value} | forget {key} | save_list {key, items:[{label, url?}]} | watch_tab {alias} | open_from {alias, query} | play_song {query} (background singing only; not when the user names the current tab) | wait {} | ask_user {question} | done {summary}
 
 Rules:
 - Use only element ids listed for the current page; ids change after every page change. Ids are numbers.
