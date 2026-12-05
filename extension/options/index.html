@@ -170,6 +170,12 @@
   </fieldset>
 
   <fieldset>
+    <legend>Developer log</legend>
+    <label><input id="logToFile" type="checkbox" /> Send the debug log to a file on this computer</label>
+    <p class="hint">For troubleshooting only. Run <code>npm run logs</code> in the project folder; events (including what you say and page addresses) are written to <code>debug-logs/extenxia.jsonl</code> on this computer and go nowhere else. Click Save after changing this.</p>
+  </fieldset>
+
+  <fieldset>
     <legend>Site access</legend>
     <p class="hint">By default Extenxia only works on the tab you open it from. Grant access to all sites so it can work across tabs. Browser pages (chrome://…) are never accessible. Local files and Incognito need separate toggles on the extension's details page.</p>
     <button id="allSites"></button><span id="access"></span>

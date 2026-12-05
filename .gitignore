@@ -247,3 +247,10 @@ node_modules/
 *.crx
 *.pem
 extension.zip
+
+# Local troubleshooting log written by `npm run logs`
+/debug-logs/
+
+# Secrets (never commit)
+apikeys.json
+bearerToken.txt

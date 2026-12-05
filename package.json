@@ -2,7 +2,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test extension/test/extension.test.mjs",
-    "build:voice": "node scripts/build-voice.mjs"
+    "build:voice": "node scripts/build-voice.mjs",
+    "logs": "node scripts/log-server.mjs"
   },
   "dependencies": {
     "@heyputer/puter.js": "^2.6.5"

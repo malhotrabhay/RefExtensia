@@ -20,7 +20,7 @@ let cardSeq = 0;
 // ---------- overlay ports ----------
 
 function recordDebug(event) {
-  if (!event || !['api', 'llm', 'error'].includes(event.category)) return;
+  if (!event || !['api', 'llm', 'error', 'speech', 'agent'].includes(event.category)) return;
   const entry = {
     id: crypto.randomUUID(),
     time: new Date().toISOString(),
@@ -41,6 +41,10 @@ function recordDebug(event) {
   debugEvents.push(entry);
   if (debugEvents.length > MAX_DEBUG_EVENTS) debugEvents.shift();
   chrome.storage.session.set({ debugEvents });
+  if (settings.logToFile) {
+    // Fire and forget: a missing log server must never affect the assistant.
+    fetch('http://127.0.0.1:8787/log', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(entry) }).catch(() => {});
+  }
   broadcast({ t: 'debug-event', event: entry });
 }
 
@@ -54,7 +58,7 @@ function safeDebugUrl(value) {
 }
 
 function safeDebugMessage(value) {
-  let message = String(value).slice(0, 300);
+  let message = String(value).slice(0, 500);
   const secrets = [settings.apiKey, helperServer?.token].filter(Boolean);
   for (const secret of secrets) message = message.replaceAll(secret, '[redacted]');
   return message
@@ -154,10 +158,15 @@ async function speak(text) {
 
 const ui = {
   say(text) {
+    recordDebug({ category: 'agent', phase: 'reply', label: 'Reply', message: stripSoundTags(text) });
     addMessage('assistant', stripSoundTags(text));
     if (settings.speakReplies) speak(text).catch(() => {});
   },
+  intent(intent) {
+    recordDebug({ category: 'agent', phase: 'intent', label: `Understood as: ${intent}` });
+  },
   status(status) {
+    recordDebug({ category: 'agent', phase: 'status', label: `Status: ${status}` });
     state.status = status;
     broadcast({ t: 'status', status });
   },
@@ -165,7 +174,10 @@ const ui = {
     state.emotion = emotion;
     broadcast({ t: 'emotion', emotion });
   },
-  action: (text) => addMessage('action', `→ ${text}`),
+  action(text) {
+    recordDebug({ category: 'agent', phase: 'action', label: 'Action', message: text });
+    addMessage('action', `→ ${text}`);
+  },
   error(text) {
     recordDebug({ category: 'error', phase: 'error', label: 'Extension error', message: text });
     addMessage('error', text);
@@ -367,6 +379,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     case 'debug-event':
       return recordDebug(msg.event);
     case 'final':
+      recordDebug({ category: 'speech', phase: 'sent', label: 'Heard you, sending to the assistant', message: msg.text });
       state.interim = '';
       broadcast({ t: 'interim', text: '' });
       return submit(msg.text);

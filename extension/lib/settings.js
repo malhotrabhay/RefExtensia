@@ -19,6 +19,8 @@ export const DEFAULTS = {
   ttsUrl: '', // base URL of the novel-demo server for natural Kokoro speech, e.g. http://127.0.0.1:8000
   ttsVoice: 'af_nicole', // af_nicole is Kokoro's softest, most intimate voice; af_heart is warmer
   ttsSpeed: 0.88,
+  // Developer aid: send every debug event to `npm run logs` on this computer (127.0.0.1:8787). Off by default.
+  logToFile: false,
   useScreenshots: false,
   language: 'en-US',
 };

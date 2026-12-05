@@ -130,7 +130,7 @@ async function openAiCompatible({ system, prompt, signal, image }, s, onDebug) {
     res = await send();
   }
   if (!res.ok) {
-    const detail = (await res.text()).slice(0, 200);
+    const detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 400);
     if (/DeploymentNotFound/.test(detail)) {
       throw new Error(`Azure has no deployment named "${s.model}". In Extenxia options, set Model name to your deployment name (shown under Deployments in Azure AI Foundry).`);
     }

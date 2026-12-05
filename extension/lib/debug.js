@@ -19,12 +19,14 @@ export async function debugFetch(input, init = {}, { onDebug, label, model } = {
   onDebug?.({ ...details, phase: 'start' });
   try {
     const response = await fetch(input, init);
+    // The reason for a failure (e.g. which parameter a server rejected) is in the body, so log a snippet of it.
+    const body = response.ok ? '' : await response.clone().text().then((t) => t.replace(/\s+/g, ' ').slice(0, 400)).catch(() => '');
     onDebug?.({
       ...details,
       phase: response.ok ? 'success' : 'error',
       status: response.status,
       durationMs: Date.now() - startedAt,
-      ...(!response.ok ? { message: `HTTP ${response.status}` } : {}),
+      ...(!response.ok ? { message: `HTTP ${response.status}${body ? `: ${body}` : ''}` } : {}),
     });
     return response;
   } catch (error) {
@@ -32,7 +34,7 @@ export async function debugFetch(input, init = {}, { onDebug, label, model } = {
       ...details,
       phase: 'error',
       durationMs: Date.now() - startedAt,
-      message: error?.name === 'AbortError' ? 'Request cancelled' : 'Network request failed',
+      message: error?.name === 'AbortError' || init.signal?.aborted ? 'Request cancelled (interrupted by a new message or Stop)' : 'Network request failed',
     });
     throw error;
   }

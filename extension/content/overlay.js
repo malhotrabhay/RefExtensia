@@ -126,7 +126,7 @@
     <div id="messages" aria-live="polite"></div>
     <div id="cards"></div>
     <section id="debugger" hidden aria-label="Extension debugger">
-      <div id="debug-toolbar"><strong>Debugger</strong><button id="debug-clear">Clear</button></div>
+      <div id="debug-toolbar"><strong>Debugger</strong><button id="debug-copy">Copy log</button> <button id="debug-clear">Clear</button></div>
       <div id="debug-events" role="log" aria-live="polite"></div>
     </section>
     <footer>
@@ -518,7 +518,10 @@
     if (open) debugEvents.scrollTop = debugEvents.scrollHeight;
   }
 
+  let shownEvents = [];
   function renderDebugEvent(event) {
+    shownEvents.push(event);
+    if (shownEvents.length > 300) shownEvents.shift();
     const row = document.createElement('div');
     row.className = `debug-event${event.category === 'error' || event.phase === 'error' ? ' error' : ''}`;
     const heading = document.createElement('div');
@@ -546,6 +549,7 @@
 
   function showDebugEvents(events) {
     debugEvents.replaceChildren();
+    shownEvents = [];
     events.forEach(renderDebugEvent);
   }
 
@@ -783,6 +787,24 @@
   $('hide').addEventListener('click', () => port?.postMessage({ t: 'disable' }));
 
   // Position and open/closed state are shared across tabs so the assistant stays where you left it.
+  $('debug-copy').addEventListener('click', async () => {
+    const text = shownEvents
+      .map((e) => [e.time, `${e.category}/${e.phase}`, e.label, e.model && `model=${e.model}`, e.status && `HTTP ${e.status}`, e.durationMs !== undefined && `${e.durationMs}ms`, e.message].filter(Boolean).join(' | '))
+      .join('\n');
+    const button = $('debug-copy');
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = `Copied ${shownEvents.length} lines`;
+    } catch {
+      const box = document.createElement('textarea'); // page blocked the clipboard API; fall back to a selection copy
+      box.value = text;
+      $('debug-events').append(box);
+      box.select();
+      button.textContent = document.execCommand('copy') ? `Copied ${shownEvents.length} lines` : 'Copy failed';
+      box.remove();
+    }
+    setTimeout(() => (button.textContent = 'Copy log'), 2000);
+  });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes.overlayPos?.newValue && !drag) {
