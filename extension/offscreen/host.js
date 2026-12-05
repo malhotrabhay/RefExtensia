@@ -56,10 +56,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       voice?.cancelSpeech();
       break;
     case 'mic-start':
-      getVoice(msg.lang).startListening().catch((e) => send('mic-error', { error: e.message }));
+      getVoice(msg.lang).startListening().catch((e) => {
+        send('mic-error', { error: e.message });
+        send('listening', { on: false });
+      });
       break;
     case 'mic-stop':
-      voice?.stopListening();
+      voice?.stopListening({ flush: true }); // the mic button goes off at once; the sentence just spoken is still delivered
       break;
   }
 });

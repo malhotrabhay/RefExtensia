@@ -146,10 +146,13 @@ export class Voice {
     this.cb.onListening?.(true);
   }
 
-  stopListening() {
+  /** flush: keep the sentence being recognised and deliver it (the user switched the mic off); else drop it now. */
+  stopListening({ flush = false } = {}) {
     this.listening = false;
-    this.recognition?.stop();
+    if (flush) this.recognition?.stop();
+    else this.recognition?.abort(); // abort() ends the session now; stop() can take seconds
     this.cb.onInterim?.('');
+    this.cb.onListening?.(false);
   }
 
   /**

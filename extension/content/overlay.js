@@ -780,13 +780,13 @@
     }
   });
   $('stop').addEventListener('click', () => port?.postMessage({ t: 'stop' }));
-  $('mic').addEventListener('click', () => port?.postMessage({ t: 'mic', on: !listening }));
+  $('mic').addEventListener('click', () => {
+    listening = !listening; // switch the button at once; the offscreen page confirms with a 'listening' message
+    renderState();
+    port?.postMessage({ t: 'mic', on: listening });
+  });
   $('settings').addEventListener('click', () => port?.postMessage({ t: 'options' }));
   $('debug-toggle').addEventListener('click', () => setDebugger(debuggerPanel.hidden));
-  $('debug-clear').addEventListener('click', () => port?.postMessage({ t: 'debug-clear' }));
-  $('hide').addEventListener('click', () => port?.postMessage({ t: 'disable' }));
-
-  // Position and open/closed state are shared across tabs so the assistant stays where you left it.
   $('debug-copy').addEventListener('click', async () => {
     const text = shownEvents
       .map((e) => [e.time, `${e.category}/${e.phase}`, e.label, e.model && `model=${e.model}`, e.status && `HTTP ${e.status}`, e.durationMs !== undefined && `${e.durationMs}ms`, e.message].filter(Boolean).join(' | '))
@@ -805,6 +805,10 @@
     }
     setTimeout(() => (button.textContent = 'Copy log'), 2000);
   });
+  $('debug-clear').addEventListener('click', () => port?.postMessage({ t: 'debug-clear' }));
+  $('hide').addEventListener('click', () => port?.postMessage({ t: 'disable' }));
+
+  // Position and open/closed state are shared across tabs so the assistant stays where you left it.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     if (changes.overlayPos?.newValue && !drag) {
